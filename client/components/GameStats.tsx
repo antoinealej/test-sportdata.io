@@ -5,6 +5,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
+import Loader from './Loader';
 
 interface Player {
   PlayerID: number;
@@ -49,24 +50,24 @@ const sortPlayers = (players?: Player[]) => {
 const GameStats: React.FC = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const [gameStats, setGameStats] = useState<GameStats | null>(null);
+  const [loadingString, setLoadingString] = useState<string>('Loading...');
   const [error, setError] = useState<string>('');
 
   useEffect(() => {
     const fetchGameStats = async () => {
       try {
+        setLoadingString('Loading game stats...');
         const response = await axios.get(`https://api.sportsdata.io/v3/nba/stats/json/BoxScoreFinal/${gameId}?key=66657caa22884ac7a1ad3b477a401d7b`);
+        setLoadingString('Loading away player stats...');
         const responseAway = await axios.get(`https://api.sportsdata.io/v3/nba/scores/json/PlayersBasic/${response.data.Game.AwayTeam}?key=66657caa22884ac7a1ad3b477a401d7b`);
+        setLoadingString('Loading home player stats...');
         const responseHome = await axios.get(`https://api.sportsdata.io/v3/nba/scores/json/PlayersBasic/${response.data.Game.HomeTeam}?key=66657caa22884ac7a1ad3b477a401d7b`);
 
-        console.log(`https://api.sportsdata.io/v3/nba/scores/json/PlayersBasic/${response.data.Game.AwayTeam}?key=66657caa22884ac7a1ad3b477a401d7b`)
         response.data.AwayPlayers = responseAway.data;
         response.data.HomePlayers = responseHome.data;
 
-        console.log(response.data)
-
         setGameStats(response.data);
       } catch (err) {
-        console.log(err)
         setError('Failed to fetch game stats.');
       }
     };
@@ -84,7 +85,7 @@ const GameStats: React.FC = () => {
         <Link to="/" style={{ textDecoration: 'none', color: '#007bff', marginBottom: '20px', display: 'inline-block' }}>
           <FontAwesomeIcon icon={faArrowLeft} /> Back to Games
         </Link>
-        <div>Loading...</div>
+        <Loader message={loadingString} />
       </div>
     );
   }

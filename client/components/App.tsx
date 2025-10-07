@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Meteor } from 'meteor/meteor';
 import GameData, { Game } from './GameData';
+import Loader from './Loader';
 
 
 const App: React.FC = () => {
   const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [games, setGames] = useState<Game[]>([]);
   const [error, setError] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const fetchGames = () => {
     setError(''); // Clear previous errors
+    setIsLoading(true);
     Meteor.call('getGamesByDate', date, (error: any, result: any) => {
+      setIsLoading(false);
       if (error) {
         setError(error.reason);
         setGames([]);
@@ -35,9 +39,13 @@ const App: React.FC = () => {
       />
       <button onClick={fetchGames} style={{ padding: '10px' }}>Get Games</button>
       {error && <p style={{ color: 'red' }}>{error}</p>}
-      <ul style={{ listStyleType: 'none', padding: 0 }}>
-        {games.map(game => <GameData key={game.GameID} game={game} />)}
-      </ul>
+      {isLoading ? (
+        <Loader message="Loading NBA games..." />
+      ) : (
+        <ul style={{ listStyleType: 'none', padding: 0 }}>
+          {games.map(game => <GameData key={game.GameID} game={game} />)}
+        </ul>
+      )}
     </div>
   );
 };
