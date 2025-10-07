@@ -29,10 +29,10 @@ const GameData: React.FC<GameDataProps> = ({ game }) => {
         <p style={{ margin: '5px 0' }}>Date: {new Date(game.DateTime).toLocaleString()}</p>
         <p style={{ margin: '5px 0' }}>Status: {game.Status}</p>
       </div>
-      {game.Status === 'Final' ? (
-        <Link to={`/game/${game.GameID}`} style={{ textDecoration: 'none', color: '#007bff' }}>
-          <FontAwesomeIcon icon={faArrowRight} />
-        </Link>) : null}
+
+      <Link to={`/game/${game.GameID}`} style={{ textDecoration: 'none', color: '#007bff' }}>
+        <FontAwesomeIcon icon={faArrowRight} />
+      </Link>
     </li>
   );
 };
